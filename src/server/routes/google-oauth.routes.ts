@@ -174,7 +174,12 @@ export const googleOauthRoutes = () => {
 			const user = await findOrCreateGoogleUser(c.var.db, profile);
 			// Store a local copy of the Google picture (CSP blocks external
 			// images); also upgrades legacy external avatar URLs on re-login.
-			if (profile.picture && !user.avatarUrl?.startsWith("/uploads/")) {
+			// Skipped while uploads are disabled (no persistent storage).
+			if (
+				cfg.upload.enabled &&
+				profile.picture &&
+				!user.avatarUrl?.startsWith("/uploads/")
+			) {
 				try {
 					const avatarUrl = await storeGoogleAvatar(c.var.db, c.var.storage, profile.picture, user.id);
 					await c.var.db.updateUserAvatar(avatarUrl, user.id);

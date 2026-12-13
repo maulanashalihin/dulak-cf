@@ -168,6 +168,14 @@ Two upload protocols coexist in this boilerplate:
    Stored via `storage.write` + `db.insertUpload`, served from
    `/uploads/<id>` with the recorded content type.
 
+   **Disabled by default.** The boilerplate ships without R2, so
+   `UPLOADS_ENABLED=false`: the tus router and the avatar endpoint answer
+   503, the Profile page hides its uploader (`uploadsEnabled` prop), and
+   Google OAuth skips its avatar download. To enable, follow skill
+   `.agents/skills/r2-uploads` (R2 + bindings + flip the flag) — never
+   enable `UPLOADS_ENABLED` in production without R2 bound (memory
+   fallback is per-isolate ephemeral).
+
 2. **tus protocol v1** at `/uploads` — for resumable chunked uploads of
    files > 100 MB where a plain multipart request would be unreliable.
    Implements creation, creation-with-upload, termination, expiration

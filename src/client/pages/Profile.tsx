@@ -25,6 +25,10 @@ function formatDate(iso: string): string {
 export default function Profile() {
   const { props } = usePage();
   const user = props.auth.user;
+  // Kill-switch from the server (UPLOADS_ENABLED). False by default —
+  // the boilerplate ships without R2 (see .agents/skills/r2-uploads).
+  const uploadsEnabled =
+    (props as { uploadsEnabled?: boolean }).uploadsEnabled !== false;
 
   const info = useForm({ name: user?.name ?? "", email: user?.email ?? "" });
   const pass = useForm({
@@ -132,23 +136,31 @@ export default function Profile() {
             </div>
 
             <div className="mt-3 flex w-full flex-col items-center gap-2">
-              <input
-                ref={inputRef}
-                type="file"
-                accept="image/png,image/jpeg,image/gif,image/webp"
-                hidden
-                onChange={onFile}
-              />
-              <Button
-                variant="secondary"
-                size="md"
-                disabled={phase === "uploading"}
-                onClick={() => inputRef.current?.click()}
-                className="w-full"
-              >
-                <Camera className="size-4" />
-                {phase === "uploading" ? "Uploading…" : "Change avatar"}
-              </Button>
+              {uploadsEnabled ? (
+                <>
+                  <input
+                    ref={inputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/gif,image/webp"
+                    hidden
+                    onChange={onFile}
+                  />
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    disabled={phase === "uploading"}
+                    onClick={() => inputRef.current?.click()}
+                    className="w-full"
+                  >
+                    <Camera className="size-4" />
+                    {phase === "uploading" ? "Uploading…" : "Change avatar"}
+                  </Button>
+                </>
+              ) : (
+                <p className="m-0 text-sm text-muted-foreground">
+                  Avatar uploads are disabled on this instance.
+                </p>
+              )}
               {selectedName ? (
                 <span className="text-sm text-muted-foreground">{selectedName}</span>
               ) : null}

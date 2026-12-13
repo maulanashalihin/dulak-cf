@@ -22,6 +22,7 @@ import {
 	verifyPassword,
 } from "../auth";
 import { generateUploadId } from "../tus-protocol";
+import { getConfig } from "../config";
 import type { AppEnv } from "../inertia-middleware";
 import type { ImagesBinding } from "@cloudflare/workers-types";
 import { noStore } from "../cache";
@@ -100,10 +101,18 @@ export const profileRoutes = () => {
 	const app = new Hono<AppEnv>();
 
 	app.get("/profile", requireAuth, noStore, (c) =>
-		c.var.inertia.render("Profile", {}),
+		c.var.inertia.render("Profile", {
+			uploadsEnabled: getConfig(c.env).upload.enabled,
+		}),
 	);
 
 	app.post("/profile/avatar", requireAuth, async (c) => {
+		if (!getConfig(c.env).upload.enabled) {
+			return new Response(
+				JSON.stringify({ error: "File uploads are disabled on this instance." }),
+				{ status: 503, headers: { "content-type": "application/json" } },
+			);
+		}
 		const user = c.var.user;
 		if (!user) return new Response("Unauthorized", { status: 401 });
 

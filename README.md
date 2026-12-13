@@ -124,11 +124,14 @@ roles, SSR, and test suite.
     uploads use this path: the image is validated (declared type + magic
     bytes, raster only) and resized to 256×256 WebP with Cloudflare Images
     (production), so avatars are always small, raster, and served from our
-    own origin.
+    own origin. **Disabled by default** (`UPLOADS_ENABLED=false`, no R2
+    bound) — the Profile page hides its uploader and the endpoint answers
+    503; enable via skill `.agents/skills/r2-uploads`.
   - **tus protocol v1** at `/uploads` (creation, creation-with-upload,
     termination, expiration, checksum) with D1 state and R2 storage — for
     resumable chunked uploads of files > 100 MB where a plain multipart
-    request would be unreliable.
+    request would be unreliable. Same kill-switch: 503 while disabled
+    (see `tests/uploads-disabled.test.ts`).
 - **Migrations**: versioned SQL files applied via `wrangler d1 migrations
   apply` (D1); the local Bun dev entry applies them at boot. Set
   `SSR=false` on Workers (per-request SSR exceeds edge CPU sensibly).
@@ -156,6 +159,7 @@ roles, SSR, and test suite.
 | `UPLOAD_DIR` | `./data/uploads` | Local Bun dev only (disk bytes; production uses R2) |
 | `TUS_MAX_SIZE` | `0` | max upload size in bytes (`0` = unlimited) |
 | `TUS_EXPIRATION_SECONDS` | `0` | unfinished upload TTL in seconds (`0` = no expiry) |
+| `UPLOADS_ENABLED` | `false` | `true` enables /uploads* + avatar upload (needs R2 bound; skill: `.agents/skills/r2-uploads`) |
 | `METRICS_TOKEN` | — | bearer token for `/metrics`; set it in production (public endpoint otherwise) |
 
 Local `.env` covers Bun dev/tests. Production Workers read the same keys from
@@ -307,7 +311,9 @@ and drives it through `app.request()`: registration/login/logout, guards and
 roles, password reset end to end (via the log mail driver), Inertia protocol
 (409/404/SSR), CSRF, `/health`, `/metrics`, the tus
 resumable-upload flow (creation, resume, checksum, termination, ownership),
-and avatar upload via multipart (validated + stored, Images re-encode on Workers).
+and avatar upload via multipart (validated + stored, Images re-encode on Workers;
+both disabled by default — 503 without `UPLOADS_ENABLED`, see
+`tests/uploads-disabled.test.ts`).
 
 `--isolate` gives each test file fresh globals. It is required: the files
 are written as independent suites — each sets its env (`APP_URL`, rate-limit
@@ -325,9 +331,10 @@ bun run deploy   # = bun run build && wrangler deploy
   `prompts/update-worker.txt` (login check, D1/R2 provisioning, secrets via
   `wrangler secret put`, migrate, verify).
 - `wrangler.jsonc` declares the Worker (`src/index.ts`), Static Assets
-  (`./dist`), and bindings: D1 `DB`, R2 `UPLOADS`, Images `IMAGES`,
-  Analytics Engine `ANALYTICS`. Fill in `database_id` from
-  `wrangler d1 create`, set `APP_URL` to the live URL.
+  (`./dist`), and the D1 `DB` binding (+ `[vars]`). No R2/Images/Analytics
+  bindings by default — uploads are disabled, so a fresh account deploys
+  with zero product opt-ins. File uploads come later via skill
+  `.agents/skills/r2-uploads`.
 - Local production-like run (Bun, file persistence): `bun run start`
   (`NODE_ENV=production bun run src/dev.ts`). A `Dockerfile` is kept for
   that shape (builds assets, runs the Bun entry as non-root).

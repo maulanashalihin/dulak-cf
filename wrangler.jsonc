@@ -18,8 +18,14 @@
     "RATE_LIMIT_AUTH_MAX": "30",
     "RATE_LIMIT_AUTH_WINDOW": "60",
     "TUS_MAX_SIZE": "0",
-    "TUS_EXPIRATION_SECONDS": "0"
+    "TUS_EXPIRATION_SECONDS": "0",
+    "UPLOADS_ENABLED": "false"
   },
+  // NOTE: no R2 / Images / Analytics Engine bindings by default — the
+  // boilerplate ships with file uploads DISABLED (UPLOADS_ENABLED=false
+  // above) so a fresh account deploys with zero product opt-ins.
+  // To enable uploads later, follow `.agents/skills/r2-uploads` (R2 bucket
+  // + bindings + UPLOADS_ENABLED=true).
   "d1_databases": [
     {
       "binding": "DB",
@@ -27,21 +33,6 @@
       // Fill from `bunx wrangler d1 create dulak-db` (see prompts/deploy-worker.txt).
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
-    }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "UPLOADS",
-      "bucket_name": "dulak-uploads"
-    }
-  ],
-  "images": {
-    "binding": "IMAGES"
-  },
-  "analytics_engine_datasets": [
-    {
-      "binding": "ANALYTICS",
-      "dataset": "dulak_metrics"
     }
   ]
 }

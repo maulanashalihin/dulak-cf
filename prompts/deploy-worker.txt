@@ -32,16 +32,16 @@ Steps:
    `bunx wrangler d1 create dulak-db`.
    Copy the returned `database_id` into `wrangler.jsonc`
    (`d1_databases[0].database_id`), replacing the placeholder zeros.
-4. Create the R2 bucket (once per project):
-   `bunx wrangler r2 bucket create dulak-uploads`.
-   (Change `bucket_name` in wrangler.jsonc first if you want another name.)
-5. Apply migrations to remote D1: `bun run db:migrate:remote`.
+4. Apply migrations to remote D1: `bun run db:migrate:remote`.
    Verify tables exist: `bunx wrangler d1 execute dulak-db --remote
    --command "SELECT name FROM sqlite_master WHERE type='table'"`.
-6. Set `APP_URL` in `wrangler.jsonc` (`vars`) to the public URL above.
+5. Set `APP_URL` in `wrangler.jsonc` (`vars`) to the public URL above.
    Keep `SSR` as `"false"` for production (Workers CPU limits make
    per-request SSR expensive; the client renders from the JSON payload).
-7. Secrets (NEVER commit these, NEVER put them in wrangler.jsonc —
+   File uploads stay DISABLED (`UPLOADS_ENABLED=false`, no R2) — this is
+   intentional. To enable them later, follow `.agents/skills/r2-uploads`
+   (needs R2 enabled on the account first).
+6. Secrets (NEVER commit these, NEVER put them in wrangler.jsonc —
    ask me for each value, then store with wrangler):
    - If MAIL_DRIVER=resend: `bunx wrangler secret put RESEND_API_KEY`
    - Google OAuth (optional, both or neither):
@@ -51,11 +51,11 @@ Steps:
      `<APP_URL>/auth/google/callback`.
    - Protect /metrics in production:
      `bunx wrangler secret put METRICS_TOKEN`
-8. Deploy: `bun run deploy` (builds client assets, then uploads).
-9. Verify: `curl APP_URL/health` should return 200 with
+7. Deploy: `bun run deploy` (builds client assets, then uploads).
+8. Verify: `curl APP_URL/health` should return 200 with
    `{"status":"ok",...}`. Then open APP_URL/ in a browser: the landing
    page must render, and register/login must work end to end.
-10. Tell me the status, the live URL, and any issues.
+9. Tell me the status, the live URL, and any issues.
     Save nothing sensitive to disk — `wrangler secret` already stores
     secrets in Cloudflare. There is no deploy.env in this flow.
 

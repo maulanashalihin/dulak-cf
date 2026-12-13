@@ -403,6 +403,26 @@ async function dispatch(
 export const uploadsRoutes = () => {
 	const app = new Hono<AppEnv>();
 
+	// Kill-switch (default off — boilerplate ships without R2). Every
+	// /uploads* endpoint answers 503 until `UPLOADS_ENABLED=true` is set
+	// with persistent storage bound (see `.agents/skills/r2-uploads`).
+	app.use(async (c, next) => {
+		if (!getConfig(c.env).upload.enabled) {
+			return new Response(
+				JSON.stringify({ error: "File uploads are disabled on this instance." }),
+				{
+					status: 503,
+					headers: {
+						[H.tusResumable]: TUS_VERSION,
+						"content-type": "application/json",
+						"cache-control": "no-store",
+					},
+				},
+			);
+		}
+		await next();
+	});
+
 	// OPTIONS /uploads — server capabilities (no auth, no Tus-Resumable).
 	app.options("/", (c) => handleOptions(requestCtx(c)));
 	app.options("/*", (c) => handleOptions(requestCtx(c)));

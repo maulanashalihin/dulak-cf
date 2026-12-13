@@ -49,6 +49,8 @@ export interface Env {
 	RATE_LIMIT_AUTH_WINDOW?: string;
 	TUS_MAX_SIZE?: string;
 	TUS_EXPIRATION_SECONDS?: string;
+	/** Set "true" to enable file uploads (requires R2 `UPLOADS` binding in prod). */
+	UPLOADS_ENABLED?: string;
 	METRICS_TOKEN?: string;
 	NODE_ENV?: string;
 }
@@ -78,6 +80,10 @@ export interface AppConfig {
 	/** Absolute base URL — used for email links and OAuth redirect URIs. */
 	appUrl: string;
 	upload: {
+		/** Kill-switch: false (default) disables /uploads* + avatar upload
+		 *  with 503. Enable only with persistent storage (R2 in prod) —
+		 *  see `.agents/skills/r2-uploads`. */
+		enabled: boolean;
 		/** Maximum total upload size in bytes (Tus-Max-Size). 0 = unlimited. */
 		maxSize: number;
 		/** Seconds after which an unfinished upload may be swept. 0 = no expiry. */
@@ -139,6 +145,7 @@ export function getConfig(env?: Env): AppConfig {
 		ssr: pick(env, "SSR", "true") !== "false",
 		appUrl: pick(env, "APP_URL", "http://localhost:4000").replace(/\/+$/, ""),
 		upload: {
+			enabled: pick(env, "UPLOADS_ENABLED", "false") === "true",
 			maxSize: Number(pick(env, "TUS_MAX_SIZE", "0")),
 			expirationSeconds: Number(pick(env, "TUS_EXPIRATION_SECONDS", "0")),
 		},
