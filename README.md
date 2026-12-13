@@ -331,46 +331,10 @@ shared process would let one file's env leak into the next.
 
 ## Deployment (Cloudflare Workers)
 
-Deploying is just a prompt: paste `prompts/deploy-worker.txt` (first
-deploy) or `prompts/update-worker.txt` (updates) to your agent. The manual
-equivalent:
-
-```bash
-# 0. Log in (browser step — only you can do this)
-bunx wrangler login
-
-# 1. Install + verify green
-bun install
-bun run typecheck
-bun run test
-
-# 2. Provision D1 (once per project; reuse if it already exists)
-bunx wrangler d1 create dulak-db        # or find it: bunx wrangler d1 list
-#    → put the returned database_id into wrangler.jsonc
-#      (d1_databases[0].database_id), set the top-level "name", and set
-#      vars.APP_URL to your live URL. These are deploy-local values —
-#      the repo ships placeholders; don't commit your real ones.
-
-# 3. Migrate
-bun run db:migrate:remote
-
-# 4. Secrets (never in wrangler.jsonc or source)
-bunx wrangler secret put METRICS_TOKEN        # gates /metrics
-# bunx wrangler secret put RESEND_API_KEY     # if MAIL_DRIVER=resend
-# bunx wrangler secret put GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET  # OAuth
-
-# 5. Deploy
-bun run deploy   # = bun run build && wrangler deploy
-
-# 6. Verify with curl (a bare 200 is not enough — check the body matches
-#    any content-encoding, then exercise register → /dashboard)
-curl https://<your-worker>.<subdomain>.workers.dev/health
-curl https://<your-worker>.<subdomain>.workers.dev/
-```
-
-Updates: `bun run typecheck && bun run test` (green first),
-`bun run db:migrate:remote` only if `migrations/` changed, `bun run deploy`,
-verify again — `bunx wrangler rollback` if verification fails.
+Deploying runs through your AI agent: paste [`prompts/deploy-worker.txt`](prompts/deploy-worker.txt)
+(first deploy) or [`prompts/update-worker.txt`](prompts/update-worker.txt)
+(updates) — the agent handles the login check, D1 provisioning, secrets,
+migrate, deploy, and verify end to end.
 
 - `wrangler.jsonc` declares the Worker (`src/index.ts`), Static Assets
   (`./dist`), and the D1 `DB` binding (+ `[vars]`). No R2/Images/Analytics
