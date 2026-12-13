@@ -2,8 +2,8 @@
 
 The Banjar word for *bored* — a deliberately boring full-stack starter.
 
-[![CI](https://github.com/maulanashalihin/dulak/actions/workflows/ci.yml/badge.svg)](https://github.com/maulanashalihin/dulak/actions/workflows/ci.yml)
-[![codecov](https://codecov.io/gh/maulanashalihin/dulak/graph/badge.svg)](https://codecov.io/gh/maulanashalihin/dulak)
+[![CI](https://github.com/maulanashalihin/dulak-cf/actions/workflows/ci.yml/badge.svg)](https://github.com/maulanashalihin/dulak-cf/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/maulanashalihin/dulak-cf/graph/badge.svg)](https://codecov.io/gh/maulanashalihin/dulak-cf)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Bun](https://img.shields.io/badge/runtime-Bun_1.4-black?logo=bun&logoColor=white)](https://bun.sh)
 
@@ -77,20 +77,19 @@ no pre-seeded user. Uploads are disabled on the demo (no R2 bound), so avatar
 changes will 503 until an owner enables `UPLOADS_ENABLED`.
 
 ```bash
-# Scaffold a new project (prompts for template, installs deps, creates .env)
-bun create dulak@latest my-app
+# Clone-then-install (no create-dulak scaffolder in this repo yet)
+git clone https://github.com/maulanashalihin/dulak-cf my-app
 cd my-app
+bun install
+cp .env.example .env
 bun run dev          # http://localhost:4000
-
-# Or pick a template directly:
-bun create dulak@latest my-app --template svelte-tailwind
 ```
 
 ### Templates
 
 | Template          | Stack                              | Branch                    |
 | ----------------- | ---------------------------------- | ------------------------- |
-| `default`         | React 19 + vanilla CSS             | `main`                    |
+| `default`         | React 19, this branch (Workers)    | `main`                    |
 | `svelte-tailwind` | Svelte 5 + Tailwind CSS v4         | `template/svelte-tailwind`|
 | `react-tailwind`  | React 19 + Tailwind CSS v4         | `template/react-tailwind` |
 
@@ -396,8 +395,8 @@ CLI (`@tailwindcss/cli`) runs as a build step in `scripts/build-client.ts`
   double-encoded garbage bodies in production (fixed 2026-12-13 by
   deleting the middleware). `busy_timeout = 5000` is set so
   concurrent writes wait instead of failing with SQLITE_BUSY.
-- Prefer Svelte or Tailwind? `bun create dulak@latest my-app --template svelte-tailwind`
-  (or `react-tailwind`). The server side is adapter-agnostic — Inertia v3
+- Prefer Svelte or Tailwind? Clone the matching template branch above.
+  The server side is adapter-agnostic — Inertia v3
   works with React, Svelte, or Vue. A verified Svelte 5 migration guide
   (Bun.build plugin, SSR, API mapping) is in the
   [Svelte 5 migration guide](.llm-wiki/wiki/concepts/svelte-5-migration.md).

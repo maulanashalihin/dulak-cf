@@ -12,7 +12,7 @@ data/uploads/
 
 .dulak/
 .wrangler/
-.llm-wiki/meta/
+.llm-wiki/
 .svelte-css-cache/
 site/.astro/
 coverage/
