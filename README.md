@@ -114,7 +114,7 @@ framework-agnostic Inertia v3 adapter either way.
 
 ## Features
 
-- **Auth**: register, login, logout — argon2id passwords, DB-backed sessions
+- **Auth**: register, login, logout — PBKDF2 passwords, DB-backed sessions
   (httpOnly `SameSite=Lax` cookies, 30-day expiry), CSRF (Origin check).
 - **Forgot / reset password** with email delivery (see Mail below) and
   hashed reset tokens (60-minute expiry).
@@ -314,7 +314,7 @@ Rules:
 bun test --isolate   # or: bun run test
 ```
 
-98 tests (snapshot — the suite grows; AGENTS.md only requires it stays green). The suite boots the full app against isolated in-memory Db + byte storage
+96 tests (snapshot — the suite grows; AGENTS.md only requires it stays green). The suite boots the full app against isolated in-memory Db + byte storage
 and drives it through `app.request()`: registration/login/logout, guards and
 roles, password reset end to end (via the log mail driver), Inertia protocol
 (409/404/SSR), CSRF, `/health`, `/metrics`, the tus
@@ -331,14 +331,47 @@ shared process would let one file's env leak into the next.
 
 ## Deployment (Cloudflare Workers)
 
+Deploying is just a prompt: paste `prompts/deploy-worker.txt` (first
+deploy) or `prompts/update-worker.txt` (updates) to your agent. The manual
+equivalent:
+
 ```bash
+# 0. Log in (browser step — only you can do this)
+bunx wrangler login
+
+# 1. Install + verify green
+bun install
+bun run typecheck
+bun run test
+
+# 2. Provision D1 (once per project; reuse if it already exists)
+bunx wrangler d1 create dulak-db        # or find it: bunx wrangler d1 list
+#    → put the returned database_id into wrangler.jsonc
+#      (d1_databases[0].database_id), set the top-level "name", and set
+#      vars.APP_URL to your live URL. These are deploy-local values —
+#      the repo ships placeholders; don't commit your real ones.
+
+# 3. Migrate
+bun run db:migrate:remote
+
+# 4. Secrets (never in wrangler.jsonc or source)
+bunx wrangler secret put METRICS_TOKEN        # gates /metrics
+# bunx wrangler secret put RESEND_API_KEY     # if MAIL_DRIVER=resend
+# bunx wrangler secret put GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET  # OAuth
+
+# 5. Deploy
 bun run deploy   # = bun run build && wrangler deploy
+
+# 6. Verify with curl (a bare 200 is not enough — check the body matches
+#    any content-encoding, then exercise register → /dashboard)
+curl https://<your-worker>.<subdomain>.workers.dev/health
+curl https://<your-worker>.<subdomain>.workers.dev/
 ```
 
-- Deploying is just a prompt: paste `prompts/deploy-worker.txt` (first
-  deploy) or `prompts/update-worker.txt` (updates) to your agent — it covers
-  the login check, D1 provisioning, secrets via `wrangler secret put`,
-  migrate, and verify. Prefer doing it yourself? `bun run deploy`.
+Updates: `bun run typecheck && bun run test` (green first),
+`bun run db:migrate:remote` only if `migrations/` changed, `bun run deploy`,
+verify again — `bunx wrangler rollback` if verification fails.
+
 - `wrangler.jsonc` declares the Worker (`src/index.ts`), Static Assets
   (`./dist`), and the D1 `DB` binding (+ `[vars]`). No R2/Images/Analytics
   bindings by default — uploads are disabled, so a fresh account deploys
