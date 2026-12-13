@@ -342,8 +342,7 @@ migrate, deploy, and verify end to end.
   with zero product opt-ins. File uploads come later via skill
   `.agents/skills/r2-uploads`.
 - Local production-like run (Bun, file persistence): `bun run start`
-  (`NODE_ENV=production bun run src/dev.ts`). A `Dockerfile` is kept for
-  that shape (builds assets, runs the Bun entry as non-root).
+  (`NODE_ENV=production bun run src/dev.ts`).
 
 ## Styling
 

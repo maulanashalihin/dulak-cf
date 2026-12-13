@@ -2,7 +2,7 @@
   "name": "dulak-cf",
   "version": "0.0.0",
   "license": "MIT",
-  "description": "Full-stack boilerplate: Hono + Cloudflare Workers (D1/R2) + Inertia v3 (React 19) + Tailwind CSS v4 with auth, roles, SSR, migrations, tests and Docker.",
+  "description": "Full-stack boilerplate: Hono + Cloudflare Workers (D1/R2) + Inertia v3 (React 19) + Tailwind CSS v4 with auth, roles, SSR, migrations and tests.",
   "engines": {
     "bun": ">=1.4.0"
   },
