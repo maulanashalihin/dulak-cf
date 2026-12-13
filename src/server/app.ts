@@ -16,7 +16,6 @@ import { getCookie } from "hono/cookie";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
-import { compress } from "./compress";
 import { getConfig } from "./config";
 import type { Db } from "./db";
 import type { ByteStorage } from "./storage";
@@ -99,9 +98,11 @@ export function createApp(assets: InertiaAssets, overrides?: { db?: Db; storage?
 
 	app.use(requestLogger);
 	app.use(checkOrigin);
-	// gzip-compress compressible responses above 1KB (assets + SSR HTML only;
-	// JSON passes through). Web CompressionStream — native on Workers.
-	app.use(compress());
+	// NOTE: no compression middleware here — Cloudflare edge owns
+	// content-encoding end-to-end (gzip/brotli per client, cached
+	// correctly). Worker-side gzip + edge cache/transcode produced
+	// double-encoded bodies in production (2026-12-13). For non-CF
+	// deployments, mount `compress()` from `hono/compress` instead.
 	app.use(
 		secureHeaders({
 			xFrameOptions: "DENY",

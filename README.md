@@ -134,8 +134,9 @@ roles, SSR, and test suite.
     (see `tests/uploads-disabled.test.ts`).
 - **Migrations**: versioned SQL files applied via `wrangler d1 migrations
   apply` (D1); the local Bun dev entry applies them at boot. Set
-  `SSR=false` on Workers (per-request SSR exceeds edge CPU sensibly).
-- **Ops**: JSON-line request logging with correlation id, gzip compression,
+  `SSR=false` on Workers (per-request SSR easily exceeds edge CPU limits).
+- **Ops**: JSON-line request logging with correlation id, edge compression
+  (no in-worker gzip — Cloudflare owns content-encoding end-to-end),
   security headers (CSP, nosniff, frame denial), `/health`, graceful
   shutdown (local dev), wrangler deploys.
 - **Testing**: `bun test` — boots the app against isolated in-memory Db + storage.
@@ -208,7 +209,7 @@ src/
 │   ├── mailer.ts           # mail drivers: log / resend / mailtrap
 │   ├── rate-limit.ts       # fixed-window limiter (memory, or KV when bound)
 │   ├── logger.ts           # JSON-line logging + x-request-id
-│   ├── compress.ts         # gzip via Web CompressionStream
+│   ├── cache.ts            # CDN cache middleware: cacheablePublic + noStore
 │   ├── security.ts         # CSRF origin check (headers via hono/secure-headers)
 │   ├── url.ts              # defensive request-URL parsing
 │   ├── tus-protocol.ts     # tus v1 protocol constants & helpers (no Buffer/node:crypto)
@@ -385,9 +386,10 @@ CLI (`@tailwindcss/cli`) runs as a build step in `scripts/build-client.ts`
   payload as inline JSON; external script injection is still blocked.
 - `X-Forwarded-For` is trusted for rate limiting — only run behind a proxy
   that sets it.
-- gzip compression is a custom middleware (`compress.ts`) — Hono's built-in
-  relies on the Web `CompressionStream`, which is not reliably present in
-  every Bun 1.3.14 context; `node:zlib` is. `busy_timeout = 5000` is set so
+- Never compress in the Worker: Cloudflare edge owns content-encoding
+  end-to-end — worker-side gzip plus edge caching/transcoding served
+  double-encoded garbage bodies in production (fixed 2026-12-13 by
+  deleting the middleware). `busy_timeout = 5000` is set so
   concurrent writes wait instead of failing with SQLITE_BUSY.
 - Prefer Svelte or Tailwind? `bun create dulak@latest my-app --template svelte-tailwind`
   (or `react-tailwind`). The server side is adapter-agnostic — Inertia v3

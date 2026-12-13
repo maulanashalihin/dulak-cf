@@ -7,7 +7,6 @@
 import { beforeAll, describe, expect, it } from "bun:test";
 import { Hono } from "hono";
 import { safeUrl } from "../src/server/url";
-import { compress } from "../src/server/compress";
 import { rateLimit } from "../src/server/rate-limit";
 import {
 	generateUploadId,
@@ -34,22 +33,6 @@ beforeAll(async () => {
 	process.env.APP_URL = "http://localhost:3000";
 });
 
-async function gunzipped(res: Response): Promise<string> {
-	const stream = new DecompressionStream("gzip");
-	const writer = stream.writable.getWriter();
-	void writer.write(new Uint8Array(await res.arrayBuffer())).then(() => writer.close());
-	const chunks: Uint8Array[] = [];
-	for await (const chunk of stream.readable) chunks.push(chunk);
-	const total = chunks.reduce((n, c) => n + c.byteLength, 0);
-	const out = new Uint8Array(total);
-	let offset = 0;
-	for (const c of chunks) {
-		out.set(c, offset);
-		offset += c.byteLength;
-	}
-	return new TextDecoder().decode(out);
-}
-
 describe("safeUrl", () => {
 	it("parses absolute URLs as-is", () => {
 		const url = safeUrl("http://localhost:3000/uploads/x?y=1");
@@ -64,78 +47,6 @@ describe("safeUrl", () => {
 
 	it("falls back to / for unparseable input", () => {
 		expect(safeUrl("http://[invalid").pathname).toBe("/");
-	});
-});
-
-describe("compress", () => {
-	const bigHtml = `<html><body>${"x".repeat(3000)}</body></html>`;
-	const bigJs = `"use strict";${"y".repeat(3000)}`;
-	const bigJson = JSON.stringify({ data: "z".repeat(3000) });
-
-	function buildApp(body: string, contentType: string): Hono {
-		const app = new Hono();
-		app.use(compress());
-		app.get("/page", (c) =>
-			c.body(body, 200, { "content-type": contentType }),
-		);
-		app.get("/assets/app.js", (c) =>
-			c.body(body, 200, { "content-type": contentType }),
-		);
-		return app;
-	}
-
-	it("gzips large HTML when the client accepts it", async () => {
-		const res = await buildApp(bigHtml, "text/html").request("/page", {
-			headers: { "accept-encoding": "gzip" },
-		});
-		expect(res.headers.get("content-encoding")).toBe("gzip");
-		expect(await gunzipped(res)).toBe(bigHtml);
-	});
-
-	it("gzips large /assets/* bundles regardless of content type", async () => {
-		const res = await buildApp(bigJs, "text/javascript").request(
-			"/assets/app.js",
-			{ headers: { "accept-encoding": "gzip" } },
-		);
-		expect(res.headers.get("content-encoding")).toBe("gzip");
-		expect(await gunzipped(res)).toBe(bigJs);
-	});
-
-	it("leaves small bodies untouched", async () => {
-		const res = await buildApp("<p>hi</p>", "text/html").request("/page", {
-			headers: { "accept-encoding": "gzip" },
-		});
-		expect(res.headers.get("content-encoding")).toBeNull();
-		expect(await res.text()).toBe("<p>hi</p>");
-	});
-
-	it("leaves JSON outside /assets/* untouched", async () => {
-		const res = await buildApp(bigJson, "application/json").request(
-			"/page",
-			{ headers: { "accept-encoding": "gzip" } },
-		);
-		expect(res.headers.get("content-encoding")).toBeNull();
-		expect(await res.text()).toBe(bigJson);
-	});
-
-	it("leaves responses untouched without accept-encoding", async () => {
-		const res = await buildApp(bigHtml, "text/html").request("/page");
-		expect(res.headers.get("content-encoding")).toBeNull();
-	});
-
-	it("skips already-encoded responses", async () => {
-		const app = new Hono();
-		app.use(compress());
-		app.get("/page", (c) =>
-			c.body(bigHtml, 200, {
-				"content-type": "text/html",
-				"content-encoding": "br",
-			}),
-		);
-		const res = await app.request("/page", {
-			headers: { "accept-encoding": "gzip" },
-		});
-		expect(res.headers.get("content-encoding")).toBe("br");
 	});
 });
 

@@ -48,7 +48,6 @@ src/
 │   ├── mailer.ts           # mail drivers: log / resend / mailtrap (env passed per call)
 │   ├── rate-limit.ts       # fixed-window limiter (memory, or KV when RATE_LIMIT_KV bound)
 │   ├── logger.ts           # JSON-line request logging + x-request-id (console — no fds/timers)
-│   ├── compress.ts         # gzip via Web CompressionStream (assets + SSR HTML only)
 │   ├── cache.ts            # CDN cache middleware: cacheablePublic + noStore
 │   ├── security.ts         # CSRF origin check + hardening headers (hono/secure-headers)
 │   ├── metrics.ts          # in-memory Prometheus metrics + /metrics (+ optional Analytics Engine)
@@ -252,8 +251,10 @@ private and always receive user data via Inertia props.
   is `undefined` under `app.request()` without an env arg (tests, Hono CLI).
 - `@sinclair/typebox` does not pre-register string formats — `email` is
   registered in `validation.ts`; add others there.
-- Compression uses the Web `CompressionStream` API (`compress.ts`) —
-  native on Workers, Bun, and Node 18+. Never use `node:zlib` in `src/`.
+- Never compress in the Worker (no gzip middleware): Cloudflare edge owns
+  content-encoding end-to-end — worker-side gzip + edge cache/transcode
+  produced double-encoded garbage bodies in production (2026-12-13).
+  For non-Cloudflare deployments, mount `compress()` from `hono/compress`.
 - Passwords are PBKDF2-SHA256 via WebCrypto (`crypto.ts`); legacy
   `$argon2…` hashes verify via lazily-imported `hash-wasm` (never a
   top-level import — some sandboxes reject it at module init).
