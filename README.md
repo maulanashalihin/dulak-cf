@@ -335,9 +335,10 @@ shared process would let one file's env leak into the next.
 bun run deploy   # = bun run build && wrangler deploy
 ```
 
-- First deploy and routine updates follow `prompts/deploy-worker.txt` and
-  `prompts/update-worker.txt` (login check, D1/R2 provisioning, secrets via
-  `wrangler secret put`, migrate, verify).
+- Deploying is just a prompt: paste `prompts/deploy-worker.txt` (first
+  deploy) or `prompts/update-worker.txt` (updates) to your agent — it covers
+  the login check, D1 provisioning, secrets via `wrangler secret put`,
+  migrate, and verify. Prefer doing it yourself? `bun run deploy`.
 - `wrangler.jsonc` declares the Worker (`src/index.ts`), Static Assets
   (`./dist`), and the D1 `DB` binding (+ `[vars]`). No R2/Images/Analytics
   bindings by default — uploads are disabled, so a fresh account deploys
