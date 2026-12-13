@@ -83,6 +83,10 @@ cd my-app
 bun install
 cp .env.example .env
 bun run dev          # http://localhost:4000
+
+# Want Svelte or Vue instead of React? Swap the client per
+# `.agents/skills/swap-client-stack` (downloads the proven template
+# branch from maulanashalihin/dulak — this repo ships React+Tailwind only).
 ```
 
 ### Templates

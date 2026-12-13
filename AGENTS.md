@@ -7,6 +7,11 @@ contributions broke the architecture by inventing their own layout.
 
 ## Stack
 
+- **React + Tailwind only (this repo).** Svelte/Vue frontends live as
+  template branches in `maulanashalihin/dulak` — download per skill
+  `.agents/skills/swap-client-stack` instead of hand-writing an adapter.
+  `src/client/` UI is near-drop-in; `ssr.*` + its `inertia.ts` binding
+  and the framework's deps are the swap surface.
 - **Bun >= 1.4** — local runtime, bundler, and test runner (`bun run dev`,
   `bun run build`, `bun test`). Production runs on **Cloudflare Workers**.
 - **Hono 5.x** (HTTP). Runtime-agnostic: the same app serves Bun locally
