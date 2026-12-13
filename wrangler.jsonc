@@ -31,6 +31,7 @@
       "binding": "DB",
       "database_name": "dulak-db",
       // Fill from `bunx wrangler d1 create dulak-db` (see prompts/deploy-worker.txt).
+      // NOTE: local-deploy value, intentionally uncommitted (boilerplate keeps zeros).
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }

@@ -69,7 +69,10 @@ export function base64UrlToBytes(s: string): Uint8Array {
 // Passwords (PBKDF2-SHA256, OWASP fallback when argon2 is unavailable)
 // ---------------------------------------------------------------------------
 
-const PBKDF2_ITERATIONS = 600_000;
+// workerd (Cloudflare Workers) caps PBKDF2 at 100,000 iterations —
+// `deriveBits` throws NotSupportedError above that. 100k is the
+// strongest setting that runs on every supported runtime.
+const PBKDF2_ITERATIONS = 100_000;
 const SALT_BYTES = 16;
 const KEY_BYTES = 32;
 
