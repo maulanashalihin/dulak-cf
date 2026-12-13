@@ -1,6 +1,6 @@
 # Dulak CF
 
-The Banjar word for *bored* — **a deliberately boring full-stack starter**.
+The Banjar word for *bored* — **a deliberately boring full-stack starter** that ships to Cloudflare Workers with one command.
 
 [![CI](https://github.com/maulanashalihin/dulak-cf/actions/workflows/ci.yml/badge.svg)](https://github.com/maulanashalihin/dulak-cf/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/maulanashalihin/dulak-cf/graph/badge.svg)](https://codecov.io/gh/maulanashalihin/dulak-cf)
@@ -13,9 +13,7 @@ running locally on **Bun**, with a **beUI** motion UI ([beui.dev](https://beui.d
 the `@beui` shadcn registry, components in `src/client/components/motion/`).
 Auth (register / login / logout / forgot-password /
 Google OAuth), roles, rate limiting, tus uploads, migrations, tests and wrangler
-deploys are wired end to end. **Easy deploy:** clone, `bun install`,
-`cp .env.example .env`, `bun run dev` locally — and one `bun run deploy`
-ships it to Cloudflare Workers. No server to babysit.
+deploys are wired end to end.
 
 ```mermaid
 flowchart LR
