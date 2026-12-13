@@ -1,4 +1,4 @@
-# Dulak
+# Dulak CF
 
 The Banjar word for *bored* — a deliberately boring full-stack starter.
 
@@ -36,7 +36,7 @@ flowchart LR
 
 ## Philosophy
 
-**Dulak** is the Banjar word for *bored* — the name is the philosophy. Every
+**Dulak CF** is the Cloudflare Workers edition of Dulak — *dulak* is Banjar for *bored*, and the name is the philosophy. Every
 choice favors the next maintainer — human or AI agent — over cleverness:
 
 - **Minimal dependencies.** Tailwind CSS v4 (via `@tailwindcss/cli`, no
