@@ -9,7 +9,7 @@
 #
 # Paste this to your AI agent each time you want to ship local changes:
 
-Update my Dulak app on Cloudflare Workers. Read wrangler.jsonc for
+Update my Dulak CF app on Cloudflare Workers. Read wrangler.jsonc for
 the worker name, bindings, and vars.
 
 1. Verify login FIRST. Run `bunx wrangler whoami`. If it shows "not
@@ -32,7 +32,9 @@ the worker name, bindings, and vars.
    never assume success.
 5. Gated verify:
    - Poll `curl <APP_URL>/health` with retry until 200 (not a single
-     shot). Get APP_URL from `wrangler.jsonc` (`vars.APP_URL`).
+     shot). Get APP_URL from `wrangler.jsonc` (`vars.APP_URL`) — but if
+     it is a `localhost` placeholder (sanitized in the repo), ask me for
+     the live URL instead of curling localhost.
    - Spot-check 1–2 key pages through the public URL (status 200 +
      one content marker each, e.g. a headline on `/`, the login form
      on `/login`). First hits pay cold start — that is expected.

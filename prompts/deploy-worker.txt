@@ -17,7 +17,7 @@
 #                  (e.g. https://my-app.WORKERS_SUBDOMAIN.workers.dev)
 #                  If you attach a custom domain later, update this to it.
 
-Deploy my Dulak app to Cloudflare Workers with wrangler. Here are
+Deploy my Dulak CF app to Cloudflare Workers with wrangler. Here are
 the details:
 
 - Worker name: WORKER_NAME
@@ -27,15 +27,18 @@ Steps:
 1. Verify login FIRST. Run `bunx wrangler whoami`. If it shows "not
    logged in" (or errors), STOP and tell me to run `bunx wrangler login`
    myself first — do not continue without a logged-in account.
-2. Run `bun install` if node_modules is missing or stale.
+2. Run `bun install` if node_modules is missing or stale, then
+   `bun run typecheck` and `bun run test` — both must be green.
 3. Create the D1 database (once per project):
    `bunx wrangler d1 create dulak-db`.
-   Copy the returned `database_id` into `wrangler.jsonc`
+   If it already exists, reuse it: find its `database_id` with
+   `bunx wrangler d1 list`. Copy the `database_id` into `wrangler.jsonc`
    (`d1_databases[0].database_id`), replacing the placeholder zeros.
 4. Apply migrations to remote D1: `bun run db:migrate:remote`.
    Verify tables exist: `bunx wrangler d1 execute dulak-db --remote
    --command "SELECT name FROM sqlite_master WHERE type='table'"`.
-5. Set `APP_URL` in `wrangler.jsonc` (`vars`) to the public URL above.
+5. Set the top-level `name` in `wrangler.jsonc` to WORKER_NAME, and
+   `APP_URL` in `wrangler.jsonc` (`vars`) to the public URL above.
    Keep `SSR` as `"false"` for production (Workers CPU limits make
    per-request SSR expensive; the client renders from the JSON payload).
    File uploads stay DISABLED (`UPLOADS_ENABLED=false`, no R2) — this is
@@ -49,12 +52,17 @@ Steps:
      `bunx wrangler secret put GOOGLE_CLIENT_SECRET`
      Set the Authorized redirect URI in Google Console to
      `<APP_URL>/auth/google/callback`.
-   - Protect /metrics in production:
+   - Protect /metrics in production (if I don't supply a value, generate
+     a random 64-hex token, store it, and show it to me exactly once):
      `bunx wrangler secret put METRICS_TOKEN`
 7. Deploy: `bun run deploy` (builds client assets, then uploads).
-8. Verify: `curl APP_URL/health` should return 200 with
-   `{"status":"ok",...}`. Then open APP_URL/ in a browser: the landing
-   page must render, and register/login must work end to end.
+8. Verify with curl (not just a browser glance):
+   - `curl APP_URL/health` → 200 `{"status":"ok",...}`.
+   - `curl APP_URL/` → 200 HTML (landing renders; any content-encoding
+     must match the body — never trust a 200 alone).
+   - Register end to end: POST /register (JSON + `X-Inertia: true`) →
+     expect 303 + session cookie; GET /dashboard with that cookie → 200.
+     Clean up the probe user + session rows in D1 afterwards.
 9. Tell me the status, the live URL, and any issues.
     Save nothing sensitive to disk — `wrangler secret` already stores
     secrets in Cloudflare. There is no deploy.env in this flow.
