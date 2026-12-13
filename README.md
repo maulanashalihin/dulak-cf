@@ -64,7 +64,7 @@ choice favors the next maintainer — human or AI agent — over cleverness:
   conventions.
 - **Boring versions, current versions.** Hono 5.x (stable, runtime-agnostic),
   Bun 1.4+. Upgrades are deliberate decisions, not defaults.
-- **Correctness over cleverness.** Synchronous, explicitly typed,
+- **Correctness over cleverness.** Async, explicitly typed,
   parameterized queries, fail-fast config, documented decisions (see
   "Notes / decisions" below). If a piece can't be explained in one sentence,
   it doesn't belong in a starter.
@@ -89,18 +89,17 @@ bun run dev          # http://localhost:4000
 # branch from maulanashalihin/dulak — this repo ships React+Tailwind only).
 ```
 
-### Templates
+### Frontend stacks
 
-| Template          | Stack                              | Branch                    |
-| ----------------- | ---------------------------------- | ------------------------- |
-| `default`         | React 19, this branch (Workers)    | `main`                    |
-| `svelte-tailwind` | Svelte 5 + Tailwind CSS v4         | `template/svelte-tailwind`|
-| `react-tailwind`  | React 19 + Tailwind CSS v4         | `template/react-tailwind` |
-
-The `default` template (this branch) uses React 19 with vanilla CSS — no
-CSS framework. The `svelte-tailwind` and `react-tailwind` templates add
-Tailwind CSS v4 (via `@tailwindcss/cli`, no PostCSS) with the same auth,
-roles, SSR, and test suite.
+This repo ships **one** frontend stack: React 19 + Tailwind CSS v4
+(beUI components, in-process SSR). Svelte and Vue frontends are not in
+this repo — they live as template branches in the sibling repo
+[maulanashalihin/dulak](https://github.com/maulanashalihin/dulak)
+(`template/svelte-tailwind`, `template/vue-tailwind`, plus `*-vanilla`
+variants). To switch stacks, download that branch's `src/client/` (plus
+its `ssr` wiring and dependencies) per skill
+`.agents/skills/swap-client-stack` — the server side is the same
+framework-agnostic Inertia v3 adapter either way.
 
 ### Scripts
 
@@ -399,8 +398,6 @@ CLI (`@tailwindcss/cli`) runs as a build step in `scripts/build-client.ts`
   double-encoded garbage bodies in production (fixed 2026-12-13 by
   deleting the middleware). `busy_timeout = 5000` is set so
   concurrent writes wait instead of failing with SQLITE_BUSY.
-- Prefer Svelte or Tailwind? Clone the matching template branch above.
-  The server side is adapter-agnostic — Inertia v3
-  works with React, Svelte, or Vue. A verified Svelte 5 migration guide
-  (Bun.build plugin, SSR, API mapping) is in the
-  [Svelte 5 migration guide](.llm-wiki/wiki/concepts/svelte-5-migration.md).
+- Prefer Svelte or Vue? This repo is React+Tailwind only. Download the
+  matching template branch from [maulanashalihin/dulak](https://github.com/maulanashalihin/dulak)
+  and swap `src/client/` per skill `.agents/skills/swap-client-stack`.
