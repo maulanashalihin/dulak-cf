@@ -1,0 +1,47 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dulak-cf",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "none"
+  },
+  "vars": {
+    "APP_URL": "http://localhost:4000",
+    "SSR": "false",
+    "MAIL_DRIVER": "log",
+    "MAIL_FROM": "no-reply@example.com",
+    "RATE_LIMIT_GLOBAL_MAX": "200",
+    "RATE_LIMIT_GLOBAL_WINDOW": "60",
+    "RATE_LIMIT_AUTH_MAX": "30",
+    "RATE_LIMIT_AUTH_WINDOW": "60",
+    "TUS_MAX_SIZE": "0",
+    "TUS_EXPIRATION_SECONDS": "0"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dulak-db",
+      // Fill from `bunx wrangler d1 create dulak-db` (see prompts/deploy-worker.txt).
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "dulak-uploads"
+    }
+  ],
+  "images": {
+    "binding": "IMAGES"
+  },
+  "analytics_engine_datasets": [
+    {
+      "binding": "ANALYTICS",
+      "dataset": "dulak_metrics"
+    }
+  ]
+}

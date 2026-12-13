@@ -1,0 +1,58 @@
+{
+  "name": "dulak-cf",
+  "version": "0.0.0",
+  "license": "MIT",
+  "description": "Full-stack boilerplate: Hono + Cloudflare Workers (D1/R2) + Inertia v3 (React 19) + Tailwind CSS v4 with auth, roles, SSR, migrations, tests and Docker.",
+  "engines": {
+    "bun": ">=1.4.0"
+  },
+  "private": true,
+  "type": "module",
+  "module": "src/index.ts",
+  "scripts": {
+    "dev": "bun --watch src/dev.ts",
+    "dev:css": "bunx @tailwindcss/cli -i src/client/tailwind.css -o src/client/.tailwind.css --watch",
+    "dev:background": "bun run scripts/dev.ts background",
+    "dev:status": "bun run scripts/dev.ts status",
+    "dev:stop": "bun run scripts/dev.ts stop",
+    "dev:logs": "bun run scripts/dev.ts logs",
+    "dev:restart": "bun run dev:stop && bun run dev:background",
+    "dev:worker": "wrangler dev",
+    "build": "bun run scripts/build.ts",
+    "start": "NODE_ENV=production bun run src/dev.ts",
+    "deploy": "bun run build && wrangler deploy",
+    "db:seed": "bun run scripts/seed.ts",
+    "db:migrate:local": "wrangler d1 migrations apply dulak-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply dulak-db --remote",
+    "cf-typegen": "wrangler types",
+    "typecheck": "bun check",
+    "typecheck:tsc": "tsc --noEmit",
+    "lint": "biome lint src tests scripts create-dulak",
+    "test": "bun test --isolate"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.0",
+    "@inertiajs/react": "^3.8.0",
+    "@sinclair/typebox": "^0.34.52",
+    "@tanstack/react-virtual": "^3.14.34",
+    "clsx": "^2.1.1",
+    "hash-wasm": "^4.13.0",
+    "hono": "^5.0.0",
+    "lucide-react": "^1.90.0",
+    "motion": "^15.0.2",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.15",
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "@hono/cli": "^1.0.0",
+    "@tailwindcss/cli": "^4.3.3",
+    "@types/bun": "^1.4.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.173.1"
+  }
+}

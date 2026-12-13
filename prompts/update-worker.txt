@@ -1,0 +1,54 @@
+# Routine update — Cloudflare Workers (via wrangler)
+#
+# No editing needed. No GitHub, SSH, or server required — this redeploys
+# the local working copy straight to Cloudflare.
+#
+# YOU (the human) must be logged in first — if the agent reports that
+# `bunx wrangler whoami` shows "not logged in", run `bunx wrangler login`
+# yourself, complete the browser step, then tell the agent to continue.
+#
+# Paste this to your AI agent each time you want to ship local changes:
+
+Update my Dulak app on Cloudflare Workers. Read wrangler.jsonc for
+the worker name, bindings, and vars.
+
+1. Verify login FIRST. Run `bunx wrangler whoami`. If it shows "not
+   logged in" (or errors), STOP and tell me to run `bunx wrangler login`
+   myself first — do not continue without a logged-in account.
+2. Pre-flight (stop on any failure, report — never force):
+   - `git status --short` must show only intended changes (never deploy
+     with stray/uncommitted files you did not mean to ship).
+   - Record the active commit (`git rev-parse --short HEAD`) for rollback
+     (`bunx wrangler rollback` if the deploy misbehaves).
+   - `bun run typecheck` and `bun run test` must be green before shipping.
+3. Migrations (only if this update ships new `migrations/*.sql` or edits
+   data shapes — check `git log`/`git status` first; code-only updates
+   skip this):
+   - Apply to remote D1: `bun run db:migrate:remote`.
+   - D1 has no down-migrations: a bad migration means fixing forward
+     with a new migration file, never editing an applied one.
+4. Deploy: `bun run deploy` (rebuilds client assets, then uploads).
+   A failed build fails HERE, before traffic moves — read the output,
+   never assume success.
+5. Gated verify:
+   - Poll `curl <APP_URL>/health` with retry until 200 (not a single
+     shot). Get APP_URL from `wrangler.jsonc` (`vars.APP_URL`).
+   - Spot-check 1–2 key pages through the public URL (status 200 +
+     one content marker each, e.g. a headline on `/`, the login form
+     on `/login`). First hits pay cold start — that is expected.
+6. Rollback (if step 5 fails): `bunx wrangler rollback` (or
+   `bunx wrangler versions list` + deploy a known-good version),
+   re-verify health. Report.
+7. Tell me the status (live version, health, spot-checks) and any issues.
+   Never print or save secret values — they live in Cloudflare via
+   `wrangler secret`, not in this repo.
+
+Notes learned the hard way:
+- `wrangler deploy` uploads whatever is in the working copy — uncommitted
+  experiments ship too. Step 2 exists for this reason.
+- Static assets (`/assets/*`, hashed names) are cached at the edge for a
+  year; the HTML shell revalidates every load, so new deploys take effect
+  without cache purges (Inertia version mismatch triggers one full reload).
+- Secrets are NOT in wrangler.jsonc. To rotate one:
+  `bunx wrangler secret put NAME` then redeploy is NOT needed (secrets
+  apply immediately).

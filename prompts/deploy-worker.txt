@@ -1,0 +1,66 @@
+# First deploy — Cloudflare Workers (via wrangler)
+#
+# No GitHub repo required: this deploys from your local working copy.
+# No VPS, SSH, Docker, or reverse proxy needed — Cloudflare serves
+# TLS, CDN caching, and static assets directly.
+#
+# YOU (the human) must log in first — the agent cannot click the
+# browser login for you:
+#   1. Run: bunx wrangler login
+#   2. Complete the login in the browser tab that opens
+#   3. Then paste this entire file to your AI agent
+#
+# Placeholders to replace:
+#   WORKER_NAME  → workers.dev subdomain or custom domain prefix
+#                  (e.g. my-app; app goes live at my-app.WORKERS_SUBDOMAIN.workers.dev)
+#   APP_URL      → the public URL from above, no trailing slash
+#                  (e.g. https://my-app.WORKERS_SUBDOMAIN.workers.dev)
+#                  If you attach a custom domain later, update this to it.
+
+Deploy my Dulak app to Cloudflare Workers with wrangler. Here are
+the details:
+
+- Worker name: WORKER_NAME
+- Public URL: APP_URL
+
+Steps:
+1. Verify login FIRST. Run `bunx wrangler whoami`. If it shows "not
+   logged in" (or errors), STOP and tell me to run `bunx wrangler login`
+   myself first — do not continue without a logged-in account.
+2. Run `bun install` if node_modules is missing or stale.
+3. Create the D1 database (once per project):
+   `bunx wrangler d1 create dulak-db`.
+   Copy the returned `database_id` into `wrangler.jsonc`
+   (`d1_databases[0].database_id`), replacing the placeholder zeros.
+4. Create the R2 bucket (once per project):
+   `bunx wrangler r2 bucket create dulak-uploads`.
+   (Change `bucket_name` in wrangler.jsonc first if you want another name.)
+5. Apply migrations to remote D1: `bun run db:migrate:remote`.
+   Verify tables exist: `bunx wrangler d1 execute dulak-db --remote
+   --command "SELECT name FROM sqlite_master WHERE type='table'"`.
+6. Set `APP_URL` in `wrangler.jsonc` (`vars`) to the public URL above.
+   Keep `SSR` as `"false"` for production (Workers CPU limits make
+   per-request SSR expensive; the client renders from the JSON payload).
+7. Secrets (NEVER commit these, NEVER put them in wrangler.jsonc —
+   ask me for each value, then store with wrangler):
+   - If MAIL_DRIVER=resend: `bunx wrangler secret put RESEND_API_KEY`
+   - Google OAuth (optional, both or neither):
+     `bunx wrangler secret put GOOGLE_CLIENT_ID`
+     `bunx wrangler secret put GOOGLE_CLIENT_SECRET`
+     Set the Authorized redirect URI in Google Console to
+     `<APP_URL>/auth/google/callback`.
+   - Protect /metrics in production:
+     `bunx wrangler secret put METRICS_TOKEN`
+8. Deploy: `bun run deploy` (builds client assets, then uploads).
+9. Verify: `curl APP_URL/health` should return 200 with
+   `{"status":"ok",...}`. Then open APP_URL/ in a browser: the landing
+   page must render, and register/login must work end to end.
+10. Tell me the status, the live URL, and any issues.
+    Save nothing sensitive to disk — `wrangler secret` already stores
+    secrets in Cloudflare. There is no deploy.env in this flow.
+
+# Optional follow-up (custom domain, after DNS is on Cloudflare):
+#
+#   Attach my custom domain your-domain.com to the Worker, then set
+#   APP_URL in wrangler.jsonc to https://your-domain.com and redeploy
+#   with `bun run deploy` so OAuth redirects and email links use it.
