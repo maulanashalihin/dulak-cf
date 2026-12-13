@@ -71,6 +71,11 @@ choice favors the next maintainer — human or AI agent — over cleverness:
 
 ## Quick start
 
+**Live demo:** [dulak-cf.bisnis-maulanashalihin.workers.dev](https://dulak-cf.bisnis-maulanashalihin.workers.dev/login) —
+self-register an account (any email/password works) to try the app; there is
+no pre-seeded user. Uploads are disabled on the demo (no R2 bound), so avatar
+changes will 503 until an owner enables `UPLOADS_ENABLED`.
+
 ```bash
 # Scaffold a new project (prompts for template, installs deps, creates .env)
 bun create dulak@latest my-app
